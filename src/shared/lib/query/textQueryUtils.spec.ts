@@ -172,6 +172,41 @@ describe('textQueryUtils', () => {
             expect(matched).toEqual(expected);
         });
 
+        it('matches study when its name contains the not-prefix', () => {
+            const studyNode = {
+                name:
+                    'SUMMIT - Neratinib Basket Study (Multi-Institute, Nature 2018)',
+            } as FullTextSearchNode;
+            const fullName = parser.parseSearchQuery(studyNode.name);
+            const partOfName = parser.parseSearchQuery('summit - neratinib');
+            const expected = { match: true, forced: false };
+            expect(performSearchSingle(fullName, studyNode)).toEqual(expected);
+            expect(performSearchSingle(partOfName, studyNode)).toEqual(
+                expected
+            );
+        });
+
+        it('still excludes study when query only looks like its name', () => {
+            const studyNode = {
+                name:
+                    'SUMMIT - Neratinib Basket Study (Multi-Institute, Nature 2018)',
+            } as FullTextSearchNode;
+            const query = parser.parseSearchQuery('summit - basket');
+            const matched = performSearchSingle(query, studyNode);
+            const expected = { match: false, forced: true };
+            expect(matched).toEqual(expected);
+        });
+
+        it('still excludes study when query starts with not-clause', () => {
+            const studyNode = {
+                name: 'Melanoma (MSK, Cell 2017) - iAtlas Harmonized',
+            } as FullTextSearchNode;
+            const query = parser.parseSearchQuery('- iatlas');
+            const matched = performSearchSingle(query, studyNode);
+            const expected = { match: false, forced: true };
+            expect(matched).toEqual(expected);
+        });
+
         it('uses studyTags field', () => {
             const query = parser.parseSearchQuery('search-term');
             const studyNodes = [

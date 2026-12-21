@@ -64,6 +64,10 @@ export function performSearchSingle(
     let hasPositiveClauseType = false;
     let forced = false;
 
+    if (isQueryPartOfName(parsedQuery, study)) {
+        return { match: true, forced: false };
+    }
+
     for (const clause of parsedQuery) {
         if (clause.isAnd()) {
             hasPositiveClauseType = true;
@@ -91,6 +95,28 @@ export function performSearchSingle(
         }
     }
     return { match, forced };
+}
+
+/**
+ * Study names can contain the not-prefix, e.g. "SUMMIT - Neratinib Basket Study",
+ * so a query that literally appears in the name is a match.
+ */
+function isQueryPartOfName(
+    query: SearchClause[],
+    study: FullTextSearchNode
+): boolean {
+    if (!study.name || !query.length || !query[0].isAnd()) {
+        return false;
+    }
+    if (!query.some(clause => clause.isNot())) {
+        return false;
+    }
+    const name = study.name
+        .toLowerCase()
+        .trim()
+        .split(/\s+/g)
+        .join(' ');
+    return name.includes(toQueryString(query));
 }
 
 /**
