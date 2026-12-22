@@ -207,6 +207,24 @@ describe('textQueryUtils', () => {
             expect(matched).toEqual(expected);
         });
 
+        it('matches study named like an exclude query', () => {
+            const query = parser.parseSearchQuery('lung - tcga');
+            const namedLikeQuery = {
+                name: 'Lung - TCGA Cohort (Example, 2020)',
+            } as FullTextSearchNode;
+            const otherTcgaStudy = {
+                name: 'Lung Adenocarcinoma (TCGA, Nature 2014)',
+            } as FullTextSearchNode;
+            expect(performSearchSingle(query, namedLikeQuery)).toEqual({
+                match: true,
+                forced: false,
+            });
+            expect(performSearchSingle(query, otherTcgaStudy)).toEqual({
+                match: false,
+                forced: true,
+            });
+        });
+
         it('uses studyTags field', () => {
             const query = parser.parseSearchQuery('search-term');
             const studyNodes = [
